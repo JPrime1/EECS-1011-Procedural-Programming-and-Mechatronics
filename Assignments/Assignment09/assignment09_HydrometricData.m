@@ -78,7 +78,7 @@ for i = 1:length(stationIds)
 
     % STEP 5: Append data generated
     stationTable = table(repmat(station.ID, height(waterLevel), 1), ...
-                         waterLevel,
+                         waterLevel, ...
                          'VariableNames', {'ID', 'WaterLevel'});
     allData = [allData; stationTable];
 
@@ -114,10 +114,10 @@ function plotAllStations(allData, stations, stationStats)
     for i = 1:height(stations)
         
         % Extract station measurments
-        stationData = allData(allData.ID == stations.ID(i), :);
+        stationData = allData(strcmp(allData.ID,stations.ID(i)), :);
 
         % Extract stats
-        stats = stationStats(stationStats.ID == stations.ID(i), :);
+        stats = stationStats(strcmp(stationStats.ID,stations.ID(i)), :);
 
         % Plot the table
         plotStationData(stationData, stations(i, :), ...
@@ -143,7 +143,7 @@ function plotStationData(data, station, mean, std)
     hold on;
 
     % Plot mean line, WITHIN sample range as visualized within the assignment
-    line([1,length(samples)], [mean, mean], 'r-');
+    line([1,length(samples)], [mean, mean], 'Color', 'r');
 
     % Plot standard deviation variation polygon
     upper = data.WaterLevel + std;
@@ -152,14 +152,14 @@ function plotStationData(data, station, mean, std)
             [upper', fliplr(lower')], ...
             'b', 'FaceAlpha', 0.05, ...
             'EdgeColor', 'r', ...
-            'EdgeAlpha', 0.05););
+            'EdgeAlpha', 0.05);
 
     hold off;
 
     % Add labels and title
     xlabel('Historical Daily Water Level (Day)');
     ylabel('Water Level (m)');
-    titleString = sprintf("Daily Water Level at\n%s\nID:\n%s", station.Name_Nom, station.ID));;
+    titleString = sprintf("Daily Water Level at\n%s\nID:\n%s", string(station.Name_Nom), string(station.ID));
     title(titleString);
 
 end
@@ -169,9 +169,9 @@ end
 % ========================================================================
 function hydrometricData = collectStationData(station, baseUrl, frequency, fileType)
     % construct the URL for the current station
-    stationURL = strcat(baseUrl, station.Prov_Terr, '/', frequency, '/',...
-                        station.Prov_Terr, '_', station.ID,...
-                        '_', frequency, '_hydrometric.', fileType);
+    stationURL = baseUrl + string(station.Prov_Terr) + "/" + frequency + "/" + ...
+             string(station.Prov_Terr) + "_" + string(station.ID) + ...
+             "_" + frequency + "_hydrometric." + fileType;
 
     % retrieve the hydrometric dataset using webread()
     hydrometricData = webread(stationURL);
