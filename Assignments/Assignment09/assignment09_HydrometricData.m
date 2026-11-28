@@ -35,83 +35,146 @@ clear; clc;
 % ========================================================================
 
 % Define URL components
-% SET Hydro Stations ID's
-stationIds = {'02HC028', '04CB001', '02HC024', '04FC001'};
 baseUrl = 'https://dd.weather.gc.ca/today/hydrometric/csv/';
 frequency = 'daily';
 fileType = 'csv';
 
 % Load data necessary from each station and extracting from stationIds
+stationIds = {'02HC028', '04CB001', '02HC024', '04FC001'};
 stationURL = 'https://dd.weather.gc.ca/today/hydrometric/doc/hydrometric_StationList.csv';
 webStationData = webread(stationURL);
 stations = webStationData(ismember(webStationData.ID, stationIds), :);
 
 % Initialize variables for storing hydrometric data
-hydrometricData = [];
+allData = table(strings(0, 1), ...
+                zeros(0, 1), ...
+                'VariableNames', {'ID', 'WaterLevel'});
 
 % Initialize variables for storing mean and standard deviation values
+stationStats =  table(stationIds(:), ...
+                    zeros(length(stationIds), 1), ...
+                    zeros(length(stationIds), 1), ...
+                    'VariableNames', {'ID', 'Mean', 'StdDev'});
 
 % ========================================================================
 % Data Collection and Analysis
 % ========================================================================
 
-% Iterate through each of the four hydrometric stations
+% Iterate through each of the four hydrometric stations and collect, clean, and analyze the data
+for i = 1:length(stationIds)
 
-    % STEP 1: Construct URL for the current station
+    % STEP 1: collect data for the current station
+    station = stations(i, :);
+    stationData = collectStationData(station, baseUrl, frequency, fileType);
 
-    % STEP 2: Retrieve the hydrometric dataset using webread()
+    % STEP 2: Extract water level data
+    waterLevel = stationData.WaterLevel_NiveauD_eau_m_;
 
-    % STEP 3: Extract water level data
+    % STEP 3: clean data by removing invalid entries (NaN values)
+    waterLevel = removeInvalidData(waterLevel);
 
-    % STEP 4: Remove invalid data (NaN values)
+    % STEP 4: analyze data
+    [meanValue, stdValue] = analyzeStationData(waterLevel);
 
-    % STEP 5: Calculate mean water level
+    % STEP 5: Append data generated
+    stationTable = table(repmat(station.ID, height(waterLevel), 1), ...
+                         waterLevel,
+                         'VariableNames', {'ID', 'WaterLevel'});
+    allData = [allData; stationTable];
 
-    % STEP 6: Calculate standard deviation
-
-    % STEP 7: Generate sample number vector
-
-    % STEP 8: Create plot
-
-    % Plot original water level data
-
-    % Plot average water level
-
-    % Plot standard deviation
-
-    % Add legend
-
-    % Add title
-
-    % Add axis labels
-
-% End of loop
+    % Step 6: Store mean and standard deviation values
+    stationStats.ID(i)      = station.ID;
+    stationStats.Mean(i)    = meanValue;
+    stationStats.StdDev(i)  = stdValue;
+end
 
 % ========================================================================
-% Results
+% Display and Plot Results
 % ========================================================================
+
+% Plot all data within 2X2 tile grid of subplots
+plotAllStations(allData, stations, stationStats);
 
 % Display the calculated mean and standard deviation for each station
+% disp('Hydrometric Data Analysis Results:');
+% disp(stationStats);
 
 % ========================================================================
 % Plotting Functions
 % ========================================================================
 
 % Create a function for generating the hydrometric data plot
+function plotAllStations(allData, stations, stationStats)
 
-% Plot original data
+    % Create 2x2 tiled subplot layout
+    figure;
+    tiledlayout(2, 2);
 
-% Plot average
+    % Iterate through each station and create subplots
+    for i = 1:height(stations)
+        
+        % Extract station measurments
+        stationData = allData(allData.ID == stations.ID(i), :);
 
-% Plot standard deviation region
+        % Extract stats
+        stats = stationStats(stationStats.ID == stations.ID(i), :);
 
-% Add plot labels, legend, and title
+        % Plot the table
+        plotStationData(stationData, stations(i, :), ...
+                        stats.Mean, stats.StdDev);
+
+    end
+
+    % Adjust layout
+    % sgtitle('Hydrometric Data Analysis for Four Stations');
+end
+
+% Plot individual tile
+function plotStationData(data, station, mean, std)
+    
+    % Create subplot
+    nexttile;
+    
+    % Generate sample numbers
+    samples = 1:height(data);
+
+    % Plot waterlevel measurements
+    plot(samples, data.WaterLevel);
+    hold on;
+
+    % Plot mean line, WITHIN sample range as visualized within the assignment
+    line([1,length(samples)], [mean, mean], 'r-');
+
+    % Plot standard deviation variation polygon
+    upper = data.WaterLevel + std;
+    lower = data.WaterLevel - std;
+    patch(  [samples, fliplr(samples)], ...
+            [upper', fliplr(lower')], ...
+            'b', 'FaceAlpha', 0.05, ...
+            'EdgeColor', 'r', ...
+            'EdgeAlpha', 0.05););
+
+    hold off;
+
+    % Add labels and title
+    xlabel('Historical Daily Water Level (Day)');
+    ylabel('Water Level (m)');
+    titleString = sprintf("Daily Water Level at\n%s\nID:\n%s", station.Name_Nom, station.ID));;
+    title(titleString);
+
+end
 
 % ========================================================================
 % Data Collection Functions
 % ========================================================================
-function hydrometricData = collectStationData(stationId, baseUrl, frequency, fileType)
-    
+function hydrometricData = collectStationData(station, baseUrl, frequency, fileType)
+    % construct the URL for the current station
+    stationURL = strcat(baseUrl, station.Prov_Terr, '/', frequency, '/',...
+                        station.Prov_Terr, '_', station.ID,...
+                        '_', frequency, '_hydrometric.', fileType);
+
+    % retrieve the hydrometric dataset using webread()
+    hydrometricData = webread(stationURL);
 end
 
 function [meanValue, stdValue] = analyzeStationData(data)
