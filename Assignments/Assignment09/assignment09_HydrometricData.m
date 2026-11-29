@@ -89,15 +89,11 @@ for i = 1:length(stationIds)
 end
 
 % ========================================================================
-% Display and Plot Results
+% Plot Results
 % ========================================================================
 
 % Plot all data within 2X2 tile grid of subplots
 plotAllStations(allData, stations, stationStats);
-
-% Display the calculated mean and standard deviation for each station
-% disp('Hydrometric Data Analysis Results:');
-% disp(stationStats);
 
 % ========================================================================
 % Plotting Functions
@@ -108,7 +104,7 @@ function plotAllStations(allData, stations, stationStats)
 
     % Create 2x2 tiled subplot layout
     figure;
-    tiledlayout(2, 2);
+    layout = tiledlayout(2, 2);
 
     % Iterate through each station and create subplots
     for i = 1:height(stations)
@@ -125,8 +121,8 @@ function plotAllStations(allData, stations, stationStats)
 
     end
 
-    % Adjust layout
-    % sgtitle('Hydrometric Data Analysis for Four Stations');
+    % Adjust global title of layout
+    title(layout, 'Daily Hydrometric Water Levels')
 end
 
 % Plot individual tile
