@@ -45,6 +45,10 @@ stationURL = 'https://dd.weather.gc.ca/today/hydrometric/doc/hydrometric_Station
 webStationData = webread(stationURL);
 stations = webStationData(ismember(webStationData.ID, stationIds), :);
 
+% reorder station data to match assignment requirement
+[~, stationOrder] = ismember(stationIds, stations.ID);
+stations = stations(stationOrder, :);
+
 % Initialize variables for storing hydrometric data
 allData = table(strings(0, 1), ...
                 zeros(0, 1), ...
