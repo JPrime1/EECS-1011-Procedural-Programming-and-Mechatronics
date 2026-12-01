@@ -53,18 +53,7 @@ img = addNameToImage(studentName, rgbColor, textSize, img);
 % STEP 2: Add a 5-pixel frame around the image
 img = addImageFrame(img, rgbColor, borderThickness);
 
-% ========================================================================
-% Display and Save Results
-% ========================================================================
-
-% Display the final personalized image
-figure;
-image(img);
-axis image;
-axis off;
-title('Personalized Image');
-
-% Save the final image as a JPG file
+% Save the final image
 imwrite(img, 'JamesPrime.jpg');
 
 % ========================================================================
@@ -74,12 +63,12 @@ imwrite(img, 'JamesPrime.jpg');
 % Generate personalized RGB color using the student number
 function rgbColor = generateRGBColor(studentID)
 
-    % Divide student number into three consecutive groups
+    % Divide student number into three channels
     R = str2double(studentID(1:3));
     G = str2double(studentID(4:6));
     B = str2double(studentID(7:9));
 
-    % Calculate RGB intensity values
+    % Calculate RGB values
     rgbColor = round([R G B] * 255.0 / 999.0);
 end
 
@@ -87,44 +76,22 @@ end
 function img = addNameToImage(studentName, rgbColor, textSize, img)
 
     % Determine image dimensions
-    [height, width, ~] = size(img); % no need for color channel
+    [height, width, ~] = size(img);
 
     % Calculate center coordinates
     centerX = width / 2;
     centerY = height / 2;
 
-    % Convert RGB values to the required text color range
+    % Convert RGB values to text color
     textColor = rgbColor / 255;
 
-    % Display image
-    figure;
-    image(img);
-    axis image;
-    axis off;
-    hold on;
-
-    % Display name at the center of the image
-    text(centerX, centerY, studentName, ...
-        'Color', textColor, ...
-        'FontSize', textSize, ...
-        'FontWeight', 'bold', ...
-        'HorizontalAlignment', 'center', ...
-        'VerticalAlignment', 'middle');
-
-    hold off;
-
-    % Capture the modified image
-    frame = getframe(gca);
-    img = frame.cdata;
-
-    % Close the temporary figure
-    close(gcf);
+    % TODO: Draw text directly into the image matrix
 end
 
-% Add a 5-pixel frame around all four edges of the image
+% Add a frame around all four edges of the image
 function img = addImageFrame(img, rgbColor, frameThickness)
 
-    % Modify the red, green, and blue image layers
+    % Modify each RGB channel
     for i = 1:3
 
         % Set the RGB color value for the current layer
