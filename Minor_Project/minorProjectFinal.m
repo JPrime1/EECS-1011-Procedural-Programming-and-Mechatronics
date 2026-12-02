@@ -55,7 +55,10 @@ writeDigitalPin(a, pumpPin, 0);
 % Display instructions
 fprintf("AUTOMATED PLANT WATERING SYSTEM\n");
 fprintf("========================================\n");
-fprintf("Continuous moisture monitoring started.\n");
+
+% Recieve input to continue
+input("Press Enter to Continue...\n")
+fprintf("Continuous moisture monitoring started...\n");
 
 % Continuously monitor the plant while running
 while running
